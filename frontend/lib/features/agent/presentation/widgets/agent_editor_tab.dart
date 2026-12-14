@@ -35,9 +35,6 @@ class AgentEditorTab extends ConsumerWidget {
       AsyncData(:final value) => SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: _AgentEditorForm(
-            key: ValueKey(
-              '${isSoul ? 'soul' : 'memory'}-${value.updatedAt.toIso8601String()}',
-            ),
             title: isSoul ? 'Soul Agent' : 'Memory Agent',
             description: isSoul
                 ? 'Identitas, gaya bahasa, dan aturan kerja agent pribadimu.'
@@ -57,7 +54,6 @@ class AgentEditorTab extends ConsumerWidget {
 
 class _AgentEditorForm extends StatefulWidget {
   const _AgentEditorForm({
-    super.key,
     required this.title,
     required this.description,
     required this.initialValue,
@@ -76,12 +72,22 @@ class _AgentEditorForm extends StatefulWidget {
 class _AgentEditorFormState extends State<_AgentEditorForm> {
   late final TextEditingController _controller;
   bool _saving = false;
+  bool _dirty = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant _AgentEditorForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Jangan timpa ketikan user yang belum disimpan saat tab sebelah berubah.
+    if (!_dirty && widget.initialValue != oldWidget.initialValue) {
+      _controller.text = widget.initialValue;
+    }
   }
 
   @override
@@ -99,6 +105,7 @@ class _AgentEditorFormState extends State<_AgentEditorForm> {
     try {
       await widget.onSave(_controller.text);
       if (mounted) {
+        setState(() => _dirty = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('${widget.title} disimpan.')),
         );
@@ -141,7 +148,7 @@ class _AgentEditorFormState extends State<_AgentEditorForm> {
             alignLabelWithHint: true,
             hintText: 'Tulis dalam format Markdown…',
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _dirty = true),
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(

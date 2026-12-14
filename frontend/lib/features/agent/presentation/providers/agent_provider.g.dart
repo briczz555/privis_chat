@@ -110,7 +110,7 @@ final class AgentControllerProvider
         argument: null,
         retry: null,
         name: r'agentControllerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -123,7 +123,7 @@ final class AgentControllerProvider
   AgentController create() => AgentController();
 }
 
-String _$agentControllerHash() => r'd5e7910ed53d9d5db96e62d23a29646694e96a6d';
+String _$agentControllerHash() => r'85523d216c86e2deaf5e5e3e8a53b63a1823dc2f';
 
 abstract class _$AgentController extends $AsyncNotifier<AgentProfile> {
   FutureOr<AgentProfile> build();

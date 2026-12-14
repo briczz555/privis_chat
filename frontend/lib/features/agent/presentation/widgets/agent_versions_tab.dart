@@ -82,12 +82,13 @@ class AgentVersionsTab extends ConsumerWidget {
       await ref
           .read(agentControllerProvider.notifier)
           .restoreVersion(version.id);
-      ref.invalidate(agentVersionsProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Versi agent dipulihkan.')),
-        );
+      if (!context.mounted) {
+        return;
       }
+      ref.invalidate(agentVersionsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Versi agent dipulihkan.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

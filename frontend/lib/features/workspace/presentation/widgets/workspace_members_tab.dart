@@ -109,13 +109,14 @@ class WorkspaceMembersTab extends ConsumerWidget {
             email: result.email,
             role: result.role,
           );
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(workspaceMembersProvider(workspace.id));
       ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Anggota ditambahkan.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Anggota ditambahkan.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -137,12 +138,13 @@ class WorkspaceMembersTab extends ConsumerWidget {
             userId: member.userId,
             role: role,
           );
-      ref.invalidate(workspaceMembersProvider(workspace.id));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Role ${member.name} diperbarui.')),
-        );
+      if (!context.mounted) {
+        return;
       }
+      ref.invalidate(workspaceMembersProvider(workspace.id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Role ${member.name} diperbarui.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -184,13 +186,14 @@ class WorkspaceMembersTab extends ConsumerWidget {
             workspaceId: workspace.id,
             userId: member.userId,
           );
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(workspaceMembersProvider(workspace.id));
       ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Anggota dikeluarkan.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Anggota dikeluarkan.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -234,14 +237,15 @@ class WorkspaceMembersTab extends ConsumerWidget {
             workspaceId: workspace.id,
             userId: member.userId,
           );
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(workspaceMembersProvider(workspace.id));
       ref.invalidate(workspaceDetailProvider(workspace.id));
       ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ownership workspace dipindahkan.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ownership workspace dipindahkan.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

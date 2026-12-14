@@ -56,13 +56,14 @@ class _WorkspaceInstructionsTabState
             id: widget.workspace.id,
             instructions: _controller.text,
           );
+      if (!mounted) {
+        return;
+      }
       ref.invalidate(workspaceDetailProvider(widget.workspace.id));
       ref.invalidate(workspaceListProvider);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Instruksi workspace disimpan.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Instruksi workspace disimpan.')),
+      );
     } catch (error) {
       if (mounted) {
         setState(() => _error = messageFromError(error));

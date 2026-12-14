@@ -19,7 +19,7 @@ AgentRepository agentRepository(Ref ref) {
   return AgentRepositoryImpl(ref.watch(agentRemoteDataSourceProvider));
 }
 
-@Riverpod(keepAlive: false)
+@Riverpod(keepAlive: true)
 class AgentController extends _$AgentController {
   @override
   Future<AgentProfile> build() {
@@ -27,6 +27,8 @@ class AgentController extends _$AgentController {
   }
 
   Future<void> saveSoul(String content) async {
+    // Tunggu build awal selesai agar aksi tidak balapan dengan getProfile().
+    await future;
     final profile = await ref.read(agentRepositoryProvider).updateSoul(content);
     if (!ref.mounted) {
       return;
@@ -36,6 +38,7 @@ class AgentController extends _$AgentController {
   }
 
   Future<void> saveMemory(String content) async {
+    await future;
     final profile =
         await ref.read(agentRepositoryProvider).updateMemory(content);
     if (!ref.mounted) {
@@ -46,6 +49,7 @@ class AgentController extends _$AgentController {
   }
 
   Future<void> restoreVersion(String versionId) async {
+    await future;
     final profile =
         await ref.read(agentRepositoryProvider).restoreVersion(versionId);
     if (!ref.mounted) {

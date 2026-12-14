@@ -19,35 +19,44 @@ class WorkspaceDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workspace = ref.watch(workspaceDetailProvider(workspaceId));
+    final workspaceAsync = ref.watch(workspaceDetailProvider(workspaceId));
+    final workspace = workspaceAsync.value;
 
-    return switch (workspace) {
-      AsyncLoading() => Scaffold(
-          appBar: AppBar(),
-          body: const Center(child: CircularProgressIndicator()),
-        ),
-      AsyncError(:final error) => Scaffold(
-          appBar: AppBar(),
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(messageFromError(error), textAlign: TextAlign.center),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton(
-                    onPressed: () =>
-                        ref.invalidate(workspaceDetailProvider(workspaceId)),
-                    child: const Text('Coba lagi'),
-                  ),
-                ],
+    // Tampilkan data lama selama refresh agar tab dan state lokal tidak remount.
+    if (workspace != null) {
+      return _WorkspaceView(workspace: workspace);
+    }
+
+    if (workspaceAsync.isLoading) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                messageFromError(workspaceAsync.error!),
+                textAlign: TextAlign.center,
               ),
-            ),
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton(
+                onPressed: () =>
+                    ref.invalidate(workspaceDetailProvider(workspaceId)),
+                child: const Text('Coba lagi'),
+              ),
+            ],
           ),
         ),
-      AsyncData(:final value) => _WorkspaceView(workspace: value),
-    };
+      ),
+    );
   }
 }
 
@@ -136,13 +145,14 @@ class _WorkspaceView extends ConsumerWidget {
             id: workspace.id,
             name: name,
           );
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(workspaceDetailProvider(workspace.id));
       ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nama workspace diperbarui.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama workspace diperbarui.')),
+      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -180,16 +190,17 @@ class _WorkspaceView extends ConsumerWidget {
 
     try {
       await ref.read(workspaceRepositoryProvider).archive(workspace.id);
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workspace diarsipkan.')),
-        );
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go(AppRoutes.homePath);
-        }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Workspace diarsipkan.')),
+      );
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.homePath);
       }
     } catch (error) {
       if (context.mounted) {

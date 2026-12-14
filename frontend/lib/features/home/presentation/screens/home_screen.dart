@@ -338,13 +338,14 @@ class _WorkspaceSection extends ConsumerWidget {
     try {
       final created =
           await ref.read(workspaceRepositoryProvider).create(name: name);
-      ref.invalidate(workspaceListProvider);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workspace proyek dibuat.')),
-        );
-        context.push(AppRoutes.workspaceDetailPath(created.id));
+      if (!context.mounted) {
+        return;
       }
+      ref.invalidate(workspaceListProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Workspace proyek dibuat.')),
+      );
+      context.push(AppRoutes.workspaceDetailPath(created.id));
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -8,7 +8,7 @@ abstract interface class AgentRepository {
 
   Future<AgentProfile> updateMemory(String content);
 
-  Future<List<AgentVersion>> versions({int limit});
+  Future<List<AgentVersion>> versions({int limit = 20});
 
   Future<AgentProfile> restoreVersion(String versionId);
 }
