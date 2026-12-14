@@ -10,6 +10,10 @@ import 'package:privis_chat/features/auth/domain/entities/auth_user.dart';
 import 'package:privis_chat/features/auth/domain/entities/device_session.dart';
 import 'package:privis_chat/features/auth/domain/repositories/auth_repository.dart';
 import 'package:privis_chat/features/auth/presentation/providers/auth_provider.dart';
+import 'package:privis_chat/features/workspace/domain/entities/workspace.dart';
+import 'package:privis_chat/features/workspace/domain/entities/workspace_member.dart';
+import 'package:privis_chat/features/workspace/domain/repositories/workspace_repository.dart';
+import 'package:privis_chat/features/workspace/presentation/providers/workspace_provider.dart';
 
 AuthUser _user({bool mustChangePassword = false}) {
   final now = DateTime.utc(2026, 12, 14, 8);
@@ -61,6 +65,63 @@ class _ThrowingTokenStore extends TokenStore {
 
   @override
   Future<void> clear() async {}
+}
+
+class _FakeWorkspaceRepository implements WorkspaceRepository {
+  @override
+  Future<List<Workspace>> list() async => [];
+
+  @override
+  Future<Workspace> create({required String name}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Workspace> get(String id) => throw UnimplementedError();
+
+  @override
+  Future<Workspace> update({
+    required String id,
+    String? name,
+    String? instructions,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> archive(String id) => throw UnimplementedError();
+
+  @override
+  Future<List<WorkspaceMember>> members(String id) =>
+      throw UnimplementedError();
+
+  @override
+  Future<WorkspaceMember> addMember({
+    required String workspaceId,
+    required String email,
+    required String role,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<WorkspaceMember> updateMemberRole({
+    required String workspaceId,
+    required String userId,
+    required String role,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> removeMember({
+    required String workspaceId,
+    required String userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> transferOwner({
+    required String workspaceId,
+    required String userId,
+  }) =>
+      throw UnimplementedError();
 }
 
 class _FakeAuthRepository implements AuthRepository {
@@ -141,6 +202,9 @@ Future<void> _pumpApp(
       overrides: [
         tokenStoreProvider.overrideWithValue(tokenStore),
         authRepositoryProvider.overrideWithValue(repository),
+        workspaceRepositoryProvider.overrideWithValue(
+          _FakeWorkspaceRepository(),
+        ),
       ],
       child: const PrivisChatApp(),
     ),

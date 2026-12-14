@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/health/presentation/screens/health_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/workspace/presentation/screens/workspace_detail_screen.dart';
 
 /// Nama dan path route sebagai konstanta, supaya tidak ada string mentah.
 abstract class AppRoutes {
@@ -27,6 +28,10 @@ abstract class AppRoutes {
 
   static const devices = 'devices';
   static const devicesPath = '/devices';
+
+  static const workspaceDetail = 'workspace-detail';
+  static const workspacePattern = '/workspaces/:id';
+  static String workspaceDetailPath(String id) => '/workspaces/$id';
 
   static const adminUsers = 'admin-users';
   static const adminUsersPath = '/admin/users';
@@ -74,6 +79,15 @@ final List<GoRoute> appRoutes = List.unmodifiable([
     path: AppRoutes.devicesPath,
     name: AppRoutes.devices,
     builder: (context, state) => const DevicesScreen(),
+  ),
+
+  // ----- workspace -----
+  GoRoute(
+    path: AppRoutes.workspacePattern,
+    name: AppRoutes.workspaceDetail,
+    builder: (context, state) => WorkspaceDetailScreen(
+      workspaceId: state.pathParameters['id']!,
+    ),
   ),
 
   // ----- admin -----

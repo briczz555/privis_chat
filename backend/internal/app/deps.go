@@ -6,10 +6,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/briczz/privis_chat/backend/internal/agent"
 	"github.com/briczz/privis_chat/backend/internal/audit"
 	"github.com/briczz/privis_chat/backend/internal/auth"
 	"github.com/briczz/privis_chat/backend/internal/config"
 	"github.com/briczz/privis_chat/backend/internal/user"
+	"github.com/briczz/privis_chat/backend/internal/workspace"
 )
 
 // Deps merangkai seluruh dependency aplikasi di satu tempat.
@@ -24,6 +26,8 @@ type Deps struct {
 	AuthService   *auth.Service
 	AuthHandler   *auth.Handler
 	Authenticator *auth.Authenticator
+	Workspace     *workspace.Handler
+	Agent         *agent.Handler
 }
 
 func New(pool *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) *Deps {
@@ -37,6 +41,11 @@ func New(pool *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) *Deps {
 
 	userService := user.NewService(userStore, auditRecorder, refreshStore)
 
+	workspaceStore := workspace.NewStore(pool)
+	workspaceService := workspace.NewService(workspaceStore, userStore, auditRecorder)
+	agentStore := agent.NewStore(pool)
+	agentService := agent.NewService(agentStore, auditRecorder)
+
 	return &Deps{
 		Config:        cfg,
 		Logger:        logger,
@@ -48,6 +57,8 @@ func New(pool *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) *Deps {
 		AuthService:   authService,
 		AuthHandler:   auth.NewHandler(authService, logger),
 		Authenticator: authenticator,
+		Workspace:     workspace.NewHandler(workspaceService, logger),
+		Agent:         agent.NewHandler(agentService, logger),
 	}
 }
 

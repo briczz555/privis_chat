@@ -8,9 +8,9 @@ Spesifikasi lengkap: [`docs/spesifikasi-p1.md`](docs/spesifikasi-p1.md)
 
 ## Status
 
-**M2 — Auth & Admin.** Sudah ada: autentikasi JWT + refresh token rotation,
-ganti password paksa, manajemen user oleh admin, audit log, perangkat aktif,
-serta UI login/home/admin di Flutter.
+**M3 — Workspace & Agent.** Sudah ada: workspace pribadi & proyek, member
+dengan role (owner/admin/editor/viewer), instruksi proyek, editor `soul.md` &
+`memory.md`, riwayat versi, serta UI workspace di desktop dan Android.
 
 ## Struktur
 

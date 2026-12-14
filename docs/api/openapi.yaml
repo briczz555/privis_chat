@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Privis Chat API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Kontrak API Privis Chat.
 
@@ -30,6 +30,10 @@ tags:
     description: Autentikasi dan sesi
   - name: admin
     description: Manajemen user oleh admin
+  - name: workspace
+    description: Workspace pribadi dan proyek
+  - name: agent
+    description: Soul dan memory milik user
 
 paths:
   /healthz:
@@ -402,12 +406,378 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /api/v1/workspaces:
+    get:
+      tags: [workspace]
+      operationId: listWorkspaces
+      summary: Daftar workspace yang dapat diakses user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daftar workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [workspace]
+      operationId: createWorkspace
+      summary: Buat workspace proyek baru
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceRequest"
+      responses:
+        "201":
+          description: Workspace dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/workspaces/{id}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [workspace]
+      operationId: getWorkspace
+      summary: Detail workspace
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Detail workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [workspace]
+      operationId: updateWorkspace
+      summary: Ubah nama atau instruksi workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkspaceRequest"
+      responses:
+        "200":
+          description: Workspace diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [workspace]
+      operationId: archiveWorkspace
+      summary: Arsipkan workspace proyek
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Workspace diarsipkan
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/workspaces/{id}/members:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [workspace]
+      operationId: listWorkspaceMembers
+      summary: Daftar anggota workspace
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daftar anggota
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMemberList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [workspace]
+      operationId: addWorkspaceMember
+      summary: Tambah anggota ke workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddWorkspaceMemberRequest"
+      responses:
+        "201":
+          description: Anggota ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: User sudah menjadi anggota
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/workspaces/{id}/members/{userId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/UserId"
+    patch:
+      tags: [workspace]
+      operationId: updateWorkspaceMemberRole
+      summary: Ubah role anggota
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkspaceMemberRoleRequest"
+      responses:
+        "200":
+          description: Role diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [workspace]
+      operationId: removeWorkspaceMember
+      summary: Keluarkan anggota dari workspace
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Anggota dikeluarkan
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/workspaces/{id}/transfer-owner:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      tags: [workspace]
+      operationId: transferWorkspaceOwner
+      summary: Pindahkan ownership workspace ke anggota lain
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferWorkspaceOwnerRequest"
+      responses:
+        "204":
+          description: Ownership dipindahkan
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/agent/me:
+    get:
+      tags: [agent]
+      operationId: getAgentProfile
+      summary: Profil agent pribadi
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profil agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/agent/me/soul:
+    put:
+      tags: [agent]
+      operationId: updateAgentSoul
+      summary: Simpan soul.md
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAgentContentRequest"
+      responses:
+        "200":
+          description: Soul diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/agent/me/memory:
+    put:
+      tags: [agent]
+      operationId: updateAgentMemory
+      summary: Simpan memory.md
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAgentContentRequest"
+      responses:
+        "200":
+          description: Memory diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/agent/me/versions:
+    get:
+      tags: [agent]
+      operationId: listAgentVersions
+      summary: Riwayat versi soul dan memory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Daftar versi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentVersionList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/agent/me/versions/{id}/restore:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [agent]
+      operationId: restoreAgentVersion
+      summary: Pulihkan soul dan memory dari versi tertentu
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Versi dipulihkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+
+  parameters:
+    WorkspaceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
   responses:
     BadRequest:
@@ -673,3 +1043,190 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AuditLog"
+
+    Workspace:
+      type: object
+      required:
+        - id
+        - orgId
+        - kind
+        - name
+        - slug
+        - ownerId
+        - instructions
+        - role
+        - memberCount
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        orgId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [personal, project]
+        name:
+          type: string
+        slug:
+          type: string
+        ownerId:
+          type: string
+          format: uuid
+        instructions:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, editor, viewer]
+        memberCount:
+          type: integer
+          minimum: 1
+        archivedAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    WorkspaceList:
+      type: object
+      required: [workspaces]
+      properties:
+        workspaces:
+          type: array
+          items:
+            $ref: "#/components/schemas/Workspace"
+
+    WorkspaceMember:
+      type: object
+      required: [userId, name, email, role, joinedAt]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [owner, admin, editor, viewer]
+        joinedAt:
+          type: string
+          format: date-time
+
+    WorkspaceMemberList:
+      type: object
+      required: [members]
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceMember"
+
+    CreateWorkspaceRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+
+    UpdateWorkspaceRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        instructions:
+          type: string
+          maxLength: 65536
+
+    AddWorkspaceMemberRequest:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+
+    UpdateWorkspaceMemberRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+
+    TransferWorkspaceOwnerRequest:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: string
+          format: uuid
+
+    AgentProfile:
+      type: object
+      required: [soulMd, memoryMd, model, versionCount, updatedAt]
+      properties:
+        soulMd:
+          type: string
+        memoryMd:
+          type: string
+        model:
+          type: string
+        versionCount:
+          type: integer
+          minimum: 0
+        updatedAt:
+          type: string
+          format: date-time
+
+    UpdateAgentContentRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    AgentVersion:
+      type: object
+      required: [id, note, soulLength, memoryLength, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        note:
+          type: string
+          enum: [soul, memory, restore]
+        soulLength:
+          type: integer
+          minimum: 0
+        memoryLength:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+
+    AgentVersionList:
+      type: object
+      required: [versions]
+      properties:
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentVersion"
