@@ -47,8 +47,12 @@ Layanan yang berjalan:
 | Layanan | URL |
 |---|---|
 | API | http://localhost:8080 |
+| PostgreSQL | `127.0.0.1:5434` |
 | MinIO (S3) | http://localhost:9100 |
 | MinIO Console | http://localhost:9101 |
+
+> Port host Postgres memakai 5434 karena 5432 dipakai PostgreSQL native di
+> mesin pengembangan. Di dalam jaringan Docker tetap `postgres:5432`.
 
 > Image `minio/minio` resmi dihapus dari Docker Hub pada September 2026.
 > Compose memakai fork komunitas `pgsty/minio` yang kompatibel. Backend S3 bisa
