@@ -6,6 +6,9 @@ import '../../domain/entities/auth_user.dart';
 import '../../domain/entities/device_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../models/auth_session_model.dart';
+import '../models/auth_user_model.dart';
+import '../models/device_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remote);
@@ -18,24 +21,24 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) {
     return _guard(() async {
-      final model = await _remote.login(email: email, password: password);
-      return model.toEntity();
+      final dto = await _remote.login(email: email, password: password);
+      return AuthSessionModel.fromDto(dto).toEntity();
     });
   }
 
   @override
   Future<AuthSession> refresh(String refreshToken) {
     return _guard(() async {
-      final model = await _remote.refresh(refreshToken);
-      return model.toEntity();
+      final dto = await _remote.refresh(refreshToken);
+      return AuthSessionModel.fromDto(dto).toEntity();
     });
   }
 
   @override
   Future<AuthUser> me() {
     return _guard(() async {
-      final model = await _remote.me();
-      return model.toEntity();
+      final dto = await _remote.me();
+      return AuthUserModel.fromDto(dto).toEntity();
     });
   }
 
@@ -45,11 +48,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String newPassword,
   }) {
     return _guard(() async {
-      final model = await _remote.changePassword(
+      final dto = await _remote.changePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
-      return model.toEntity();
+      return AuthSessionModel.fromDto(dto).toEntity();
     });
   }
 
@@ -66,8 +69,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<List<DeviceSession>> getDevices() {
     return _guard(() async {
-      final models = await _remote.getDevices();
-      return models.map((model) => model.toEntity()).toList();
+      final dtos = await _remote.getDevices();
+      return dtos
+          .map((dto) => DeviceModel.fromDto(dto).toEntity())
+          .toList();
     });
   }
 

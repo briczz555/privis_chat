@@ -1,19 +1,19 @@
 import 'package:dio/dio.dart';
 
-import '../models/admin_user_model.dart';
-import '../models/audit_log_model.dart';
+import '../dto/admin_user_dto.dart';
+import '../dto/audit_log_dto.dart';
 
 abstract interface class IAdminRemoteDataSource {
-  Future<List<AdminUserModel>> listUsers();
+  Future<List<AdminUserDto>> listUsers();
 
-  Future<AdminUserModel> createUser({
+  Future<AdminUserDto> createUser({
     required String email,
     required String name,
     required String role,
     required String initialPassword,
   });
 
-  Future<AdminUserModel> updateUser({
+  Future<AdminUserDto> updateUser({
     required String id,
     String? name,
     String? role,
@@ -25,7 +25,7 @@ abstract interface class IAdminRemoteDataSource {
     required String newPassword,
   });
 
-  Future<List<AuditLogModel>> listAuditLogs(int limit);
+  Future<List<AuditLogDto>> listAuditLogs(int limit);
 }
 
 class AdminRemoteDataSource implements IAdminRemoteDataSource {
@@ -34,7 +34,7 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
   final Dio _dio;
 
   @override
-  Future<List<AdminUserModel>> listUsers() async {
+  Future<List<AdminUserDto>> listUsers() async {
     final response = await _dio.get<dynamic>('/api/v1/admin/users');
     final data = _asObject(response.data);
     final items = data['users'];
@@ -46,12 +46,12 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
       if (item is! Map<String, dynamic>) {
         throw const FormatException('Item user tidak valid.');
       }
-      return AdminUserModel.fromJson(item);
+      return AdminUserDto.fromJson(item);
     }).toList();
   }
 
   @override
-  Future<AdminUserModel> createUser({
+  Future<AdminUserDto> createUser({
     required String email,
     required String name,
     required String role,
@@ -66,11 +66,11 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
         'initialPassword': initialPassword,
       },
     );
-    return AdminUserModel.fromJson(_asObject(response.data));
+    return AdminUserDto.fromJson(_asObject(response.data));
   }
 
   @override
-  Future<AdminUserModel> updateUser({
+  Future<AdminUserDto> updateUser({
     required String id,
     String? name,
     String? role,
@@ -91,7 +91,7 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
       '/api/v1/admin/users/$id',
       data: payload,
     );
-    return AdminUserModel.fromJson(_asObject(response.data));
+    return AdminUserDto.fromJson(_asObject(response.data));
   }
 
   @override
@@ -106,7 +106,7 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
   }
 
   @override
-  Future<List<AuditLogModel>> listAuditLogs(int limit) async {
+  Future<List<AuditLogDto>> listAuditLogs(int limit) async {
     final response = await _dio.get<dynamic>(
       '/api/v1/admin/audit-logs',
       queryParameters: {'limit': limit},
@@ -121,7 +121,7 @@ class AdminRemoteDataSource implements IAdminRemoteDataSource {
       if (item is! Map<String, dynamic>) {
         throw const FormatException('Item audit log tidak valid.');
       }
-      return AuditLogModel.fromJson(item);
+      return AuditLogDto.fromJson(item);
     }).toList();
   }
 

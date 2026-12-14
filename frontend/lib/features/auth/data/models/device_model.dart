@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/device_session.dart';
+import '../dto/device_dto.dart';
 
 part 'device_model.freezed.dart';
 
@@ -18,17 +19,15 @@ sealed class DeviceModel with _$DeviceModel {
     DateTime? lastUsedAt,
   }) = _DeviceModel;
 
-  factory DeviceModel.fromJson(Map<String, dynamic> json) {
+  factory DeviceModel.fromDto(DeviceDto dto) {
     return DeviceModel(
-      id: json['id'] as String? ?? '',
-      deviceName: json['deviceName'] as String? ?? '',
-      userAgent: json['userAgent'] as String? ?? '',
-      ip: json['ip'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      lastUsedAt: DateTime.tryParse(json['lastUsedAt'] as String? ?? ''),
+      id: dto.id,
+      deviceName: dto.deviceName,
+      userAgent: dto.userAgent,
+      ip: dto.ip,
+      createdAt: dto.createdAt,
+      expiresAt: dto.expiresAt,
+      lastUsedAt: dto.lastUsedAt,
     );
   }
 

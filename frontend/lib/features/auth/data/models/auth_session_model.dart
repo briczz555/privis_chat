@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/auth_session.dart';
+import '../dto/auth_session_dto.dart';
 import 'auth_user_model.dart';
 
 part 'auth_session_model.freezed.dart';
@@ -16,17 +17,12 @@ sealed class AuthSessionModel with _$AuthSessionModel {
     required AuthUserModel user,
   }) = _AuthSessionModel;
 
-  factory AuthSessionModel.fromJson(Map<String, dynamic> json) {
-    final userJson = json['user'];
-    if (userJson is! Map<String, dynamic>) {
-      throw const FormatException('Data user pada sesi tidak valid.');
-    }
-
+  factory AuthSessionModel.fromDto(AuthSessionDto dto) {
     return AuthSessionModel(
-      accessToken: json['accessToken'] as String? ?? '',
-      refreshToken: json['refreshToken'] as String? ?? '',
-      expiresIn: (json['expiresIn'] as num?)?.toInt() ?? 0,
-      user: AuthUserModel.fromJson(userJson),
+      accessToken: dto.accessToken,
+      refreshToken: dto.refreshToken,
+      expiresIn: dto.expiresIn,
+      user: AuthUserModel.fromDto(dto.user),
     );
   }
 

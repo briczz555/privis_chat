@@ -1,20 +1,20 @@
 import 'package:dio/dio.dart';
 
-import '../models/auth_session_model.dart';
-import '../models/auth_user_model.dart';
-import '../models/device_model.dart';
+import '../dto/auth_session_dto.dart';
+import '../dto/auth_user_dto.dart';
+import '../dto/device_dto.dart';
 
 abstract interface class IAuthRemoteDataSource {
-  Future<AuthSessionModel> login({
+  Future<AuthSessionDto> login({
     required String email,
     required String password,
   });
 
-  Future<AuthSessionModel> refresh(String refreshToken);
+  Future<AuthSessionDto> refresh(String refreshToken);
 
-  Future<AuthUserModel> me();
+  Future<AuthUserDto> me();
 
-  Future<AuthSessionModel> changePassword({
+  Future<AuthSessionDto> changePassword({
     required String currentPassword,
     required String newPassword,
   });
@@ -23,7 +23,7 @@ abstract interface class IAuthRemoteDataSource {
 
   Future<void> logoutAll();
 
-  Future<List<DeviceModel>> getDevices();
+  Future<List<DeviceDto>> getDevices();
 
   Future<void> revokeDevice(String id);
 }
@@ -35,7 +35,7 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
   final Dio _authDio;
 
   @override
-  Future<AuthSessionModel> login({
+  Future<AuthSessionDto> login({
     required String email,
     required String password,
   }) async {
@@ -43,26 +43,26 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
       '/api/v1/auth/login',
       data: {'email': email, 'password': password},
     );
-    return AuthSessionModel.fromJson(_asObject(response.data));
+    return AuthSessionDto.fromJson(_asObject(response.data));
   }
 
   @override
-  Future<AuthSessionModel> refresh(String refreshToken) async {
+  Future<AuthSessionDto> refresh(String refreshToken) async {
     final response = await _authDio.post<dynamic>(
       '/api/v1/auth/refresh',
       data: {'refreshToken': refreshToken},
     );
-    return AuthSessionModel.fromJson(_asObject(response.data));
+    return AuthSessionDto.fromJson(_asObject(response.data));
   }
 
   @override
-  Future<AuthUserModel> me() async {
+  Future<AuthUserDto> me() async {
     final response = await _dio.get<dynamic>('/api/v1/auth/me');
-    return AuthUserModel.fromJson(_asObject(response.data));
+    return AuthUserDto.fromJson(_asObject(response.data));
   }
 
   @override
-  Future<AuthSessionModel> changePassword({
+  Future<AuthSessionDto> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
@@ -73,7 +73,7 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
         'newPassword': newPassword,
       },
     );
-    return AuthSessionModel.fromJson(_asObject(response.data));
+    return AuthSessionDto.fromJson(_asObject(response.data));
   }
 
   @override
@@ -90,7 +90,7 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
   }
 
   @override
-  Future<List<DeviceModel>> getDevices() async {
+  Future<List<DeviceDto>> getDevices() async {
     final response = await _dio.get<dynamic>('/api/v1/auth/devices');
     final data = _asObject(response.data);
     final items = data['devices'];
@@ -102,7 +102,7 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
       if (item is! Map<String, dynamic>) {
         throw const FormatException('Item perangkat tidak valid.');
       }
-      return DeviceModel.fromJson(item);
+      return DeviceDto.fromJson(item);
     }).toList();
   }
 

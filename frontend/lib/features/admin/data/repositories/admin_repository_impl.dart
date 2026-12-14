@@ -5,6 +5,8 @@ import '../../../auth/domain/entities/auth_user.dart';
 import '../../domain/entities/audit_log_entry.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
+import '../models/admin_user_model.dart';
+import '../models/audit_log_model.dart';
 
 class AdminRepositoryImpl implements AdminRepository {
   AdminRepositoryImpl(this._remote);
@@ -14,8 +16,10 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<List<AuthUser>> listUsers() {
     return _guard(() async {
-      final models = await _remote.listUsers();
-      return models.map((model) => model.toEntity()).toList();
+      final dtos = await _remote.listUsers();
+      return dtos
+          .map((dto) => AdminUserModel.fromDto(dto).toEntity())
+          .toList();
     });
   }
 
@@ -27,13 +31,13 @@ class AdminRepositoryImpl implements AdminRepository {
     required String initialPassword,
   }) {
     return _guard(() async {
-      final model = await _remote.createUser(
+      final dto = await _remote.createUser(
         email: email,
         name: name,
         role: role,
         initialPassword: initialPassword,
       );
-      return model.toEntity();
+      return AdminUserModel.fromDto(dto).toEntity();
     });
   }
 
@@ -45,13 +49,13 @@ class AdminRepositoryImpl implements AdminRepository {
     String? status,
   }) {
     return _guard(() async {
-      final model = await _remote.updateUser(
+      final dto = await _remote.updateUser(
         id: id,
         name: name,
         role: role,
         status: status,
       );
-      return model.toEntity();
+      return AdminUserModel.fromDto(dto).toEntity();
     });
   }
 
@@ -68,8 +72,10 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<List<AuditLogEntry>> listAuditLogs({int limit = 100}) {
     return _guard(() async {
-      final models = await _remote.listAuditLogs(limit);
-      return models.map((model) => model.toEntity()).toList();
+      final dtos = await _remote.listAuditLogs(limit);
+      return dtos
+          .map((dto) => AuditLogModel.fromDto(dto).toEntity())
+          .toList();
     });
   }
 

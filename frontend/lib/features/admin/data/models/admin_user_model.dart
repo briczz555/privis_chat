@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../auth/domain/entities/auth_user.dart';
+import '../dto/admin_user_dto.dart';
 
 part 'admin_user_model.freezed.dart';
 
@@ -21,20 +22,18 @@ sealed class AdminUserModel with _$AdminUserModel {
     DateTime? lastLoginAt,
   }) = _AdminUserModel;
 
-  factory AdminUserModel.fromJson(Map<String, dynamic> json) {
+  factory AdminUserModel.fromDto(AdminUserDto dto) {
     return AdminUserModel(
-      id: json['id'] as String? ?? '',
-      orgId: json['orgId'] as String? ?? '',
-      email: json['email'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      role: json['role'] as String? ?? 'member',
-      status: json['status'] as String? ?? 'active',
-      mustChangePassword: json['mustChangePassword'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      lastLoginAt: DateTime.tryParse(json['lastLoginAt'] as String? ?? ''),
+      id: dto.id,
+      orgId: dto.orgId,
+      email: dto.email,
+      name: dto.name,
+      role: dto.role,
+      status: dto.status,
+      mustChangePassword: dto.mustChangePassword,
+      createdAt: dto.createdAt,
+      updatedAt: dto.updatedAt,
+      lastLoginAt: dto.lastLoginAt,
     );
   }
 

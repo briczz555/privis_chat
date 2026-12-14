@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/audit_log_entry.dart';
+import '../dto/audit_log_dto.dart';
 
 part 'audit_log_model.freezed.dart';
 
@@ -19,19 +20,16 @@ sealed class AuditLogModel with _$AuditLogModel {
     String? actorEmail,
   }) = _AuditLogModel;
 
-  factory AuditLogModel.fromJson(Map<String, dynamic> json) {
-    final meta = json['meta'];
-
+  factory AuditLogModel.fromDto(AuditLogDto dto) {
     return AuditLogModel(
-      id: json['id'] as String? ?? '',
-      action: json['action'] as String? ?? '',
-      targetType: json['targetType'] as String? ?? '',
-      targetId: json['targetId'] as String? ?? '',
-      meta: meta is Map<String, dynamic> ? meta : const {},
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      actorName: json['actorName'] as String?,
-      actorEmail: json['actorEmail'] as String?,
+      id: dto.id,
+      action: dto.action,
+      targetType: dto.targetType,
+      targetId: dto.targetId,
+      meta: dto.meta,
+      createdAt: dto.createdAt,
+      actorName: dto.actorName,
+      actorEmail: dto.actorEmail,
     );
   }
 

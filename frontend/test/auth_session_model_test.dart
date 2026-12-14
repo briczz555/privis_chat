@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:privis_chat/features/auth/data/dto/auth_session_dto.dart';
 import 'package:privis_chat/features/auth/data/models/auth_session_model.dart';
 
 void main() {
-  test('AuthSessionModel mem-parsing sesi dan user', () {
-    final session = AuthSessionModel.fromJson({
+  test('AuthSessionDto mem-parsing sesi dan AuthSessionModel memetakannya', () {
+    final dto = AuthSessionDto.fromJson({
       'accessToken': 'access-123',
       'refreshToken': 'refresh-456',
       'expiresIn': 900,
@@ -19,7 +20,9 @@ void main() {
         'updatedAt': '2026-12-14T08:00:00Z',
         'lastLoginAt': null,
       },
-    }).toEntity();
+    });
+
+    final session = AuthSessionModel.fromDto(dto).toEntity();
 
     expect(session.accessToken, 'access-123');
     expect(session.refreshToken, 'refresh-456');
@@ -29,15 +32,15 @@ void main() {
     expect(session.user.mustChangePassword, isTrue);
   });
 
-  test('Sesi tanpa data user ditolak', () {
+  test('Sesi tanpa data user ditolak saat parsing DTO', () {
     expect(
-      () => AuthSessionModel.fromJson({
+      () => AuthSessionDto.fromJson({
         'accessToken': 'a',
         'refreshToken': 'b',
         'expiresIn': 1,
         'user': 'bukan-objek',
       }),
-      throwsA(isA<FormatException>()),
+      throwsA(anything),
     );
   });
 }
