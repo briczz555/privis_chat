@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../session/session_bridge.dart';
 import 'routes.dart';
 
 part 'app_router.g.dart';
@@ -11,16 +12,43 @@ part 'app_router.g.dart';
 /// mendefinisikan GoRoute individual langsung di sini.
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
+  final bridge = ref.read(sessionBridgeProvider);
+
   return GoRouter(
-    initialLocation: AppRoutes.healthPath,
+    initialLocation: AppRoutes.splashPath,
     debugLogDiagnostics: !const bool.fromEnvironment('dart.vm.product'),
+    refreshListenable: bridge,
+    redirect: (context, state) {
+      final path = state.matchedLocation;
+
+      // Selama sesi dipulihkan, jangan pindahkan lokasi (deep link tetap aman).
+      if (bridge.isInitializing) {
+        return null;
+      }
+
+      if (!bridge.isAuthenticated) {
+        return path == AppRoutes.loginPath ? null : AppRoutes.loginPath;
+      }
+
+      if (bridge.mustChangePassword) {
+        return path == AppRoutes.changePasswordPath
+            ? null
+            : AppRoutes.changePasswordPath;
+      }
+
+      if (path == AppRoutes.loginPath ||
+          path == AppRoutes.splashPath ||
+          path == AppRoutes.changePasswordPath) {
+        return AppRoutes.homePath;
+      }
+
+      if (path.startsWith('/admin') && !bridge.isAdmin) {
+        return AppRoutes.homePath;
+      }
+
+      return null;
+    },
     routes: appRoutes,
-    // TODO: tambahkan `redirect` di sini kalau perlu auth guard. Pakai `ref.read(...)`
-    // di dalam closure ini, JANGAN `ref.watch(...)` — ref.watch membuat ulang GoRouter
-    // tiap state berubah dan me-reset stack navigasi. Untuk trigger ulang redirect saat
-    // state auth berubah, pakai `ref.listen(...)` yang men-trigger `refreshListenable`.
-    // Selama status masih loading, `redirect` harus `return null` (diam di tempat),
-    // jangan lempar ke splash — supaya URL di web tidak hilang saat refresh.
     errorBuilder: (context, state) => Scaffold(
       body: Center(
         child: Text('Halaman tidak ditemukan: ${state.uri}'),

@@ -12,6 +12,7 @@ import (
 
 	"github.com/joho/godotenv"
 
+	"github.com/briczz/privis_chat/backend/internal/app"
 	"github.com/briczz/privis_chat/backend/internal/config"
 	"github.com/briczz/privis_chat/backend/internal/db"
 	"github.com/briczz/privis_chat/backend/internal/httpapi"
@@ -26,7 +27,10 @@ func main() {
 
 func run() error {
 	// .env hanya dipakai untuk development lokal; di container env sudah disuntikkan.
-	_ = godotenv.Load()
+	// Coba current directory dulu, lalu root repo (saat dijalankan dari backend/).
+	if err := godotenv.Load(); err != nil {
+		_ = godotenv.Load("../.env")
+	}
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -57,9 +61,14 @@ func run() error {
 		logger.Info("migrasi selesai")
 	}
 
+	deps := app.New(pool, cfg, logger)
+	if err := deps.Bootstrap(ctx); err != nil {
+		return err
+	}
+
 	server := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.NewRouter(pool, logger),
+		Handler:           httpapi.NewRouter(deps),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		// WriteTimeout sengaja 0 agar streaming WebSocket tidak terputus.

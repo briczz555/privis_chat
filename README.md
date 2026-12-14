@@ -8,8 +8,9 @@ Spesifikasi lengkap: [`docs/spesifikasi-p1.md`](docs/spesifikasi-p1.md)
 
 ## Status
 
-**M1 — Fondasi.** Yang sudah ada: struktur repo, backend Go dengan health check,
-migrasi skema awal, Flutter shell (desktop + Android), Docker Compose, dan CI.
+**M2 — Auth & Admin.** Sudah ada: autentikasi JWT + refresh token rotation,
+ganti password paksa, manajemen user oleh admin, audit log, perangkat aktif,
+serta UI login/home/admin di Flutter.
 
 ## Struktur
 
@@ -41,6 +42,30 @@ curl http://localhost:8080/healthz
 cd frontend
 flutter run -d windows
 ```
+
+### Akun awal
+
+Saat database masih kosong, API otomatis membuat admin pertama dari
+`BOOTSTRAP_ADMIN_EMAIL` dan `BOOTSTRAP_ADMIN_PASSWORD`:
+
+| Field | Nilai default |
+|---|---|
+| Email | `admin@privis.local` |
+| Password | `Admin12345678` |
+
+Password tersebut **wajib diganti saat login pertama**. Untuk produksi, ganti
+`JWT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, dan `BOOTSTRAP_ADMIN_PASSWORD` sebelum
+deploy.
+
+### Autentikasi
+
+- Access token JWT berumur 15 menit.
+- Refresh token dirotasi setiap dipakai; token lama yang dipakai ulang mencabut
+  seluruh sesi user.
+- Login dikunci 15 menit setelah 5 percobaan gagal.
+- Semua endpoint admin membutuhkan role `admin` dan password yang sudah diganti.
+
+Kontrak lengkap ada di [`docs/api/openapi.yaml`](docs/api/openapi.yaml).
 
 Layanan yang berjalan:
 

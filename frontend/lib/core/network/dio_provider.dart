@@ -24,33 +24,48 @@ String get _apiBaseUrl {
   return 'http://localhost:8080';
 }
 
-/// Instance Dio tunggal untuk seluruh aplikasi.
-/// JANGAN buat `Dio()` baru di dalam fitur — selalu ambil lewat provider ini.
+BaseOptions _baseOptions() {
+  return BaseOptions(
+    baseUrl: _apiBaseUrl,
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 20),
+    sendTimeout: const Duration(seconds: 15),
+    headers: const {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+  );
+}
+
+/// Instance Dio utama. Access token disuntikkan lewat [AuthInterceptor].
 @Riverpod(keepAlive: true)
 Dio dio(Ref ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: _apiBaseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
-      sendTimeout: const Duration(seconds: 15),
-      headers: const {
-        'Content-Type': 'application/json',
-      },
-    ),
-  );
+  final dio = Dio(_baseOptions());
 
   dio.interceptors.addAll([
-    AuthInterceptor(ref),
-    // Logging interceptor aktif hanya di mode non-release.
+    AuthInterceptor(ref, dio),
     if (!const bool.fromEnvironment('dart.vm.product')) LoggingInterceptor(),
   ]);
 
+  ref.onDispose(dio.close);
+  return dio;
+}
+
+/// Dio tanpa interceptor auth, khusus untuk login/refresh agar tidak rekursif.
+@Riverpod(keepAlive: true)
+Dio authDio(Ref ref) {
+  final dio = Dio(_baseOptions());
+
+  if (!const bool.fromEnvironment('dart.vm.product')) {
+    dio.interceptors.add(LoggingInterceptor());
+  }
+
+  ref.onDispose(dio.close);
   return dio;
 }
 
 /// Base URL aktif, dipakai UI untuk menampilkan konfigurasi koneksi.
 @riverpod
 String apiBaseUrl(Ref ref) {
-  return ref.watch(dioProvider).options.baseUrl;
+  return _apiBaseUrl;
 }

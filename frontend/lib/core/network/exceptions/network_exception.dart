@@ -6,11 +6,12 @@ sealed class NetworkException implements Exception {
 }
 
 class NoConnectionException extends NetworkException {
-  const NoConnectionException() : super('Tidak ada koneksi internet.');
+  const NoConnectionException() : super('Tidak ada koneksi ke server.');
 }
 
 class TimeoutNetworkException extends NetworkException {
-  const TimeoutNetworkException() : super('Permintaan ke server melebihi batas waktu.');
+  const TimeoutNetworkException()
+      : super('Permintaan ke server melebihi batas waktu.');
 }
 
 class ServerException extends NetworkException {
@@ -19,7 +20,9 @@ class ServerException extends NetworkException {
 }
 
 class UnauthorizedException extends NetworkException {
-  const UnauthorizedException() : super('Sesi berakhir, silakan login kembali.');
+  const UnauthorizedException([
+    super.message = 'Sesi berakhir, silakan login kembali.',
+  ]);
 }
 
 class UnknownNetworkException extends NetworkException {
@@ -36,9 +39,35 @@ NetworkException mapDioException(DioException e) {
       return const TimeoutNetworkException();
     case DioExceptionType.badResponse:
       final statusCode = e.response?.statusCode;
-      if (statusCode == 401) return const UnauthorizedException();
-      return ServerException(statusCode, e.message ?? 'Server error');
+      final message = _serverMessage(e.response?.data);
+      if (statusCode == 401) {
+        return UnauthorizedException(
+          message ?? 'Sesi berakhir, silakan login kembali.',
+        );
+      }
+      return ServerException(
+        statusCode,
+        message ?? 'Terjadi kesalahan pada server.',
+      );
     default:
-      return UnknownNetworkException(e.message ?? 'Unknown network error');
+      return UnknownNetworkException(
+        e.message ?? 'Terjadi kesalahan jaringan.',
+      );
   }
+}
+
+String? _serverMessage(dynamic data) {
+  if (data is Map) {
+    final error = data['error'];
+    if (error is Map && error['message'] is String) {
+      return error['message'] as String;
+    }
+    if (data['message'] is String) {
+      return data['message'] as String;
+    }
+  }
+  if (data is String && data.trim().isNotEmpty) {
+    return data;
+  }
+  return null;
 }

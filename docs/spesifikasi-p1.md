@@ -1,8 +1,9 @@
 # Privis Chat — Spesifikasi Teknis P1
 
 Dokumen ini merangkum keputusan produk dan desain teknis untuk fase P1.
-Status: **M1 selesai** — scaffold, health check, migrasi awal, Docker Compose,
-dan CI sudah berjalan. Berikutnya M2 (auth & admin).
+Status: **M2 selesai** — auth JWT + refresh rotation, ganti password paksa,
+manajemen user admin, audit log, dan perangkat aktif sudah berjalan. Berikutnya
+M3 (workspace & agent).
 
 ---
 
@@ -456,7 +457,7 @@ dipakai user, bukan dipaksa Indonesia.
 ## 13. Milestone P1
 
 1. **M1 — Fondasi** ✅ scaffold repo, config, migrasi DB, Docker Compose, health check, CI.
-2. **M2 — Auth & Admin**: login, refresh rotation, ganti password paksa, CRUD user admin, audit log dasar.
+2. **M2 - Auth & Admin** ✅ login, refresh rotation, ganti password paksa, CRUD user admin, audit log dasar.
 3. **M3 — Workspace & Agent**: workspace personal otomatis, CRUD workspace proyek, member & role, soul/memory editor + versi.
 4. **M4 — Chat**: session CRUD, kirim pesan, streaming WS, queue channel, reconnect, presence.
 5. **M5 — Compact**: context builder, summary, event, indikator UI.
@@ -474,6 +475,8 @@ DATABASE_URL=postgres://...
 JWT_SECRET=...
 ACCESS_TTL=15m
 REFRESH_TTL=720h
+BOOTSTRAP_ADMIN_EMAIL=admin@privis.local
+BOOTSTRAP_ADMIN_PASSWORD=Admin12345678
 
 S3_ENDPOINT=http://minio:9000
 S3_BUCKET=privis

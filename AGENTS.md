@@ -15,7 +15,8 @@ Arsitektur: feature-first + Clean Architecture. Detail pola ada di plugin
 `flutter-architect`).
 
 Backend: Go 1.26 di `backend/`, API `http://localhost:8080`.
-Auth API: belum aktif (direncanakan di M2).
+Auth API: aktif — JWT bearer + refresh token rotation, bootstrap admin lewat
+`BOOTSTRAP_ADMIN_EMAIL`/`BOOTSTRAP_ADMIN_PASSWORD`.
 
 ### Kapan WAJIB flutter analyze / dart run build_runner build
 

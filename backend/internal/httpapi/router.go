@@ -5,29 +5,65 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/briczz/privis_chat/backend/internal/app"
+	"github.com/briczz/privis_chat/backend/internal/httpx"
+	"github.com/briczz/privis_chat/backend/internal/user"
 )
 
 // Version diisi saat build: -ldflags "-X github.com/briczz/privis_chat/backend/internal/httpapi.Version=0.1.0"
 var Version = "dev"
 
 // NewRouter merangkai seluruh route HTTP.
-func NewRouter(pool *pgxpool.Pool, logger *slog.Logger) http.Handler {
+func NewRouter(deps *app.Deps) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.Recoverer)
-	r.Use(requestLogger(logger))
+	r.Use(requestLogger(deps.Logger))
 
-	r.Get("/healthz", health(pool))
+	r.Get("/healthz", health(deps.Pool))
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/health", health(pool))
+		r.Get("/health", health(deps.Pool))
+
+		r.Route("/auth", func(r chi.Router) {
+			r.Post("/login", deps.AuthHandler.Login)
+			r.Post("/refresh", deps.AuthHandler.Refresh)
+			r.Post("/logout", deps.AuthHandler.Logout)
+
+			r.Group(func(r chi.Router) {
+				r.Use(deps.Authenticator.Authenticate)
+				r.Get("/me", deps.AuthHandler.Me)
+				r.Post("/change-password", deps.AuthHandler.ChangePassword)
+				r.Post("/logout-all", deps.AuthHandler.LogoutAll)
+				r.Get("/devices", deps.AuthHandler.Devices)
+				r.Delete("/devices/{id}", deps.AuthHandler.RevokeDevice)
+			})
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(deps.Authenticator.Authenticate)
+
+			r.Group(func(r chi.Router) {
+				r.Use(deps.Authenticator.RequirePasswordChanged)
+
+				r.Route("/admin", func(r chi.Router) {
+					r.Use(deps.Authenticator.RequireAdmin)
+					r.Get("/users", deps.UserHandler.List)
+					r.Post("/users", deps.UserHandler.Create)
+					r.Patch("/users/{id}", deps.UserHandler.Update)
+					r.Post("/users/{id}/reset-password", deps.UserHandler.ResetPassword)
+					r.Get("/audit-logs", auditLogs(deps))
+				})
+			})
+		})
 	})
 
 	return r
@@ -68,6 +104,32 @@ func health(pool pinger) http.HandlerFunc {
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(response)
+	}
+}
+
+func auditLogs(deps *app.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		actor, ok := user.Actor(r.Context())
+		if !ok {
+			httpx.Error(w, http.StatusUnauthorized, "unauthorized", "Sesi tidak valid.")
+			return
+		}
+
+		limit := 100
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			if parsed, err := strconv.Atoi(raw); err == nil {
+				limit = parsed
+			}
+		}
+
+		logs, err := deps.Audit.List(r.Context(), actor.OrgID, limit)
+		if err != nil {
+			deps.Logger.Error("gagal membaca audit log", "error", err)
+			httpx.Error(w, http.StatusInternalServerError, "internal_error", "Terjadi kesalahan pada server.")
+			return
+		}
+
+		httpx.JSON(w, http.StatusOK, map[string]any{"logs": logs})
 	}
 }
 
