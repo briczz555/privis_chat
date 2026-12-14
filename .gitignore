@@ -1,0 +1,19 @@
+# Environment
+.env
+.env.local
+*.local
+
+# Go
+backend/bin/
+backend/dist/
+backend/coverage.out
+backend/tmp/
+
+# Node (tooling dokumentasi)
+node_modules/
+
+# Editor & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

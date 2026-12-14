@@ -1,0 +1,25 @@
+name: contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/api/**"
+      - ".github/workflows/contract.yml"
+  pull_request:
+    paths:
+      - "docs/api/**"
+      - ".github/workflows/contract.yml"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validasi OpenAPI
+        run: npx --yes @redocly/cli lint docs/api/openapi.yaml

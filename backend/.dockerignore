@@ -1,0 +1,9 @@
+.git
+.gitignore
+*.md
+bin/
+dist/
+coverage.out
+tmp/
+.env
+.env.*

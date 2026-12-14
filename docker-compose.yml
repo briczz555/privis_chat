@@ -1,0 +1,68 @@
+name: privis-chat
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-privis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-privis}
+      POSTGRES_DB: ${POSTGRES_DB:-privis}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-privis} -d ${POSTGRES_DB:-privis}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    # Image MinIO resmi dihapus dari Docker Hub pada September 2026.
+    # pgsty/minio adalah fork komunitas dengan API dan env yang sama.
+    # Untuk produksi, backend S3 bisa diganti (mis. RustFS/SeaweedFS).
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-privis}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-privis-secret}
+    ports:
+      - "${MINIO_PORT:-9100}:9000"
+      - "${MINIO_CONSOLE_PORT:-9101}:9001"
+    volumes:
+      - miniodata:/data
+
+  api:
+    build:
+      context: ./backend
+      args:
+        VERSION: ${APP_VERSION:-dev}
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: postgres://${POSTGRES_USER:-privis}:${POSTGRES_PASSWORD:-privis}@postgres:5432/${POSTGRES_DB:-privis}?sslmode=disable
+      MIGRATE_ON_START: "true"
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      ACCESS_TTL: ${ACCESS_TTL:-15m}
+      REFRESH_TTL: ${REFRESH_TTL:-720h}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-privis}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-privis}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-privis-secret}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4.1-flash}
+      LLM_CONTEXT_WINDOW: ${LLM_CONTEXT_WINDOW:-131072}
+      LLM_MAX_OUTPUT: ${LLM_MAX_OUTPUT:-8192}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  miniodata:

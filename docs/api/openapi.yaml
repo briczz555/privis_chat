@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Privis Chat API
+  version: 0.1.0
+  description: |
+    Kontrak API Privis Chat.
+
+    Dokumen ini adalah sumber kebenaran untuk frontend dan backend.
+    Setiap perubahan perilaku API wajib diperbarui di sini lebih dulu.
+
+    Endpoint operasional `/healthz` dipakai untuk health check. Alias
+    `/api/v1/health` tersedia untuk kebutuhan internal.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+
+security: []
+
+servers:
+  - url: https://api.privis.local
+    description: Placeholder produksi internal
+  - url: http://localhost:8080
+    description: Development lokal
+
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Status kesehatan API
+      description: Mengembalikan status API dan koneksi database.
+      responses:
+        "200":
+          description: API dan database sehat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Database tidak dapat dihubungi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, version, time, database]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        version:
+          type: string
+          examples: [dev]
+        time:
+          type: string
+          format: date-time
+        database:
+          type: string
+          enum: [up, down]

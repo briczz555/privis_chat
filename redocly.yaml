@@ -1,0 +1,8 @@
+extends:
+  - recommended
+
+rules:
+  # localhost adalah server development yang memang dipakai saat ini.
+  no-server-example.com: off
+  # Health check tidak punya jalur 4XX yang bermakna; 503 sudah mencakup kegagalan.
+  operation-4xx-response: off
